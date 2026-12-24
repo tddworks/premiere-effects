@@ -1,0 +1,23 @@
+name: Gallery
+options:
+  deploymentTarget:
+    iOS: "26.0"
+packages:
+  PremiereEffects:
+    path: ../..
+targets:
+  Gallery:
+    type: application
+    platform: iOS
+    sources: [Gallery]
+    dependencies:
+      - package: PremiereEffects
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tddworks.premiereeffects.gallery
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Premiere Effects
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        SWIFT_VERSION: "6.0"
+    scheme: {}

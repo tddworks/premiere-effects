@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          xcrun metal -v || xcodebuild -downloadComponent MetalToolchain
+      - name: Test the library
+        run: swift test
+      - name: Build the iOS gallery
+        run: |
+          xcodebuild -project Examples/Gallery/Gallery.xcodeproj \
+            -scheme Gallery -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
