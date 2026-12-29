@@ -14,6 +14,7 @@ let package = Package(
                 .process("Elements/Fire/Fire.metal"),
                 .process("Elements/Fluid/Fluid.metal"),
                 .process("Interactions/Shield/Shield.metal"),
+                .process("Lenses/Flare/Flare.metal"),
                 .process("Materials/Foil/Foil.metal")
             ]
         ),

@@ -10,6 +10,7 @@ Group effects by what the person using the app sees or does. The implementation 
 | --- | --- | --- |
 | Interactions | Responses to taps, gestures or input | Shield |
 | Elements | Fire, smoke and other natural forces | Fire, Fireball, Explosion, Incense, Frozen Splash |
+| Lenses | What a camera adds to light | Anamorphic Flare, Streak Flare |
 | Materials | Surface finishes and lighting | Foil |
 | Transitions | How views appear, disappear or change | Iris |
 

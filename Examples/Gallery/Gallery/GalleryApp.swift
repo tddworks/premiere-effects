@@ -13,12 +13,13 @@ struct GalleryApp: App {
 
 /// The groups match the folders of the package.
 enum EffectGroup: CaseIterable {
-    case interactions, elements, materials, transitions
+    case interactions, elements, lenses, materials, transitions
 
     var name: LocalizedStringKey {
         switch self {
         case .interactions: "Interactions"
         case .elements: "Elements"
+        case .lenses: "Lenses"
         case .materials: "Materials"
         case .transitions: "Transitions"
         }
@@ -28,6 +29,7 @@ enum EffectGroup: CaseIterable {
         switch self {
         case .interactions: "hand.tap"
         case .elements: "flame"
+        case .lenses: "camera.aperture"
         case .materials: "sparkles"
         case .transitions: "circle.lefthalf.filled"
         }
@@ -107,6 +109,19 @@ struct Gallery: View {
                     .clipShape(.rect(cornerRadius: 16))
             } destination: {
                 FrozenSplashStudy()
+            }
+        case .lenses:
+            SampleLink("Anamorphic Flare", hint: "Blue streaks like a movie") {
+                NightDrive(isPaused: true).anamorphicFlare(hasBars: false)
+                    .clipShape(.rect(cornerRadius: 16))
+            } destination: {
+                FlareStudy(lens: .anamorphic)
+            }
+            SampleLink("Streak Flare", hint: "Rays from every light") {
+                NightDrive(isPaused: true).streakFlare(rays: 6)
+                    .clipShape(.rect(cornerRadius: 16))
+            } destination: {
+                FlareStudy(lens: .streak)
             }
         case .materials:
             SampleLink("Foil", hint: "Iridescent finish") {
