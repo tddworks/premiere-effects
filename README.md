@@ -24,6 +24,8 @@
 | [Elements](Sources/PremiereEffects/Elements) | [Explosion](Sources/PremiereEffects/Elements/Explosion) | Tap for a blast, or swipe to throw its fire, fragments and embers. [Demo](Examples/Gallery/Gallery/Elements/ExplosionStudy.swift) · [Video](assets/recordings/explosion.mp4) |
 | [Elements](Sources/PremiereEffects/Elements) | [Incense](Sources/PremiereEffects/Elements/Incense) | Drag through a thin thread of smoke that folds and curls. [Demo](Examples/Gallery/Gallery/Elements/IncenseStudy.swift) · [Video](assets/recordings/incense.mp4) |
 | [Elements](Sources/PremiereEffects/Elements) | [Frozen Splash](Sources/PremiereEffects/Elements/FrozenSplash) | Throw boiling water into icy air and watch it turn into a cloud. [Demo](Examples/Gallery/Gallery/Elements/FrozenSplashStudy.swift) · [Video](assets/recordings/frozen-splash.mp4) |
+| [Lenses](Sources/PremiereEffects/Lenses) | [Anamorphic Flare](Sources/PremiereEffects/Lenses/Flare) | Stretch lights into long blue streaks, as movie lenses do. [Demo](Examples/Gallery/Gallery/Lenses/FlareStudy.swift) · [Video](assets/recordings/anamorphic-flare.mp4) |
+| [Lenses](Sources/PremiereEffects/Lenses) | [Streak Flare](Sources/PremiereEffects/Lenses/Flare) | Shoot rays out of every light, like a star filter. [Demo](Examples/Gallery/Gallery/Lenses/FlareStudy.swift) · [Video](assets/recordings/streak-flare.mp4) |
 | [Materials](Sources/PremiereEffects/Materials) | [Foil](Sources/PremiereEffects/Materials/Foil) | Drag across a card to move its iridescent highlight. [Demo](Examples/Gallery/Gallery/Materials/FoilStudy.swift) |
 | [Transitions](Sources/PremiereEffects/Transitions) | [Iris](Sources/PremiereEffects/Transitions/Iris) | Tap the sky to reveal the night through an expanding circle. [Demo](Examples/Gallery/Gallery/Transitions/IrisStudy.swift) |
 
@@ -120,6 +122,20 @@ FrozenSplash(floor: 0.8)
     .background(Color(red: 0.2, green: 0.35, blue: 0.55))
     .ignoresSafeArea()
 ```
+
+### Flares
+
+Both lenses find the bright lights in a view by themselves. Use them on photos, drawings or moving scenes.
+
+```swift
+Image("night-street").resizable().scaledToFit()
+    .anamorphicFlare(amount: 0.8)
+
+Image("night-street").resizable().scaledToFit()
+    .streakFlare(rays: 6, angle: .degrees(20))
+```
+
+`anamorphicFlare` also bends the edges and frames the picture at 2.39:1. Pass `hasBars: false` to leave out the bars. The lenses can't see into views that UIKit or AppKit draws, such as video players and maps.
 
 ### Foil
 

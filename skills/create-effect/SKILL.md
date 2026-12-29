@@ -41,6 +41,7 @@ Pick the simplest one that can produce the motion.
 | --- | --- | --- |
 | Finish, tint or shine on a view | `colorEffect` shader | `Materials/Foil` |
 | Ripples or refraction of a view | `layerEffect` shader | `Interactions/Shield` |
+| Light that spreads far from its source, such as flares and glow | A few `layerEffect` passes, each reaching eight times farther | `Lenses/Flare` |
 | Reveal or hide a view | `Shape` or modifier transition | `Transitions/Iris` |
 | Glow or flame that repeats and reacts a little | Ray-marched `colorEffect` | `Elements/Fire` |
 | Smoke, fire or gas that swirls and remembers touch | 3D simulation with a `FluidScript` | `Elements/Fireball`, `Elements/Explosion` |
@@ -58,7 +59,7 @@ Follow [docs/TDD.md](../../docs/TDD.md). Put timing, input and geometry in a val
 - Put the effect in `Sources/PremiereEffects/<Group>/<Effect>` and list new Metal files in `Package.swift`.
 - Keep the public API small: a view or modifier, with documented parameters.
 - Keep the background transparent with premultiplied alpha. Scenery belongs in the demo.
-- Draw soft effects at a lower resolution. A full-screen ray march at 3x is too slow for a phone.
+- Draw soft effects at a lower resolution. A full-screen ray march at 3x is too slow for a phone. So is a full-screen `layerEffect`, even with a simple shader. When an effect is slow, switch its parts off one by one on a device to find the cause.
 - Stop work when nothing is visible or moving. Give the view an accessibility label, and an action if a tap does something.
 
 ## 5. Compare frames

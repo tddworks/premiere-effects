@@ -12,10 +12,12 @@
 		4C85073D732FC7EDD62A7ACE /* FrozenSplashStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310641A13FE9FB66583E0A0B /* FrozenSplashStudy.swift */; };
 		6C237FAEB4739C8B07CB6EE3 /* ExplosionStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635472E17DE828E26F40F2F2 /* ExplosionStudy.swift */; };
 		72929EC76EB000954D22180D /* GalleryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4780A89935593B6A017A4DA6 /* GalleryApp.swift */; };
+		74287781863FAA287D724530 /* FlareStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278A7C9263765BC10293EE82 /* FlareStudy.swift */; };
 		8717C90106F8F924E7AF4FDC /* FoilStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72CAA33788ADBD22EDAE63F1 /* FoilStudy.swift */; };
 		8A6A36E22183BEA28BCB0EEF /* IncenseStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D69602D9A84C0DD2D580BE7 /* IncenseStudy.swift */; };
 		991C9D987F5171E9CA6D09BC /* IrisStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E4DA38BE77BC0171B3BE395 /* IrisStudy.swift */; };
 		9CD03C9A74AB9D2D9C0932D2 /* PremiereEffects in Frameworks */ = {isa = PBXBuildFile; productRef = C31B340B5724B1BFE0E695C6 /* PremiereEffects */; };
+		ABFFA7F69765C04D69BF6013 /* NightDrive.metal in Sources */ = {isa = PBXBuildFile; fileRef = 59190BDAD2C06D3DFD7DCF8A /* NightDrive.metal */; };
 		D3D4E1FE050A9F7D062F5EA5 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 09B9B64FD535B4DD58E37F4C /* AppIcon.icon */; };
 		D5F5DC5D7A26269C33783E8D /* ShieldStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7CB64585B9781D851260438 /* ShieldStudy.swift */; };
 		F90C8E2CC97B25C48225DD17 /* FireballStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7867846E58E426CC6272506 /* FireballStudy.swift */; };
@@ -23,8 +25,10 @@
 
 /* Begin PBXFileReference section */
 		09B9B64FD535B4DD58E37F4C /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		278A7C9263765BC10293EE82 /* FlareStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlareStudy.swift; sourceTree = "<group>"; };
 		310641A13FE9FB66583E0A0B /* FrozenSplashStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrozenSplashStudy.swift; sourceTree = "<group>"; };
 		4780A89935593B6A017A4DA6 /* GalleryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryApp.swift; sourceTree = "<group>"; };
+		59190BDAD2C06D3DFD7DCF8A /* NightDrive.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = NightDrive.metal; sourceTree = "<group>"; };
 		635472E17DE828E26F40F2F2 /* ExplosionStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplosionStudy.swift; sourceTree = "<group>"; };
 		72CAA33788ADBD22EDAE63F1 /* FoilStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoilStudy.swift; sourceTree = "<group>"; };
 		7E4DA38BE77BC0171B3BE395 /* IrisStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IrisStudy.swift; sourceTree = "<group>"; };
@@ -90,6 +94,7 @@
 				4780A89935593B6A017A4DA6 /* GalleryApp.swift */,
 				F65AF33805F16DC04214C9AF /* Elements */,
 				3D0DFAA1DC7995644E33AFEA /* Interactions */,
+				A9D0C54A5FE7AE0910C4A96D /* Lenses */,
 				98F0D9205FA54C9D4ACF721A /* Materials */,
 				D7179CC8D4C31035E8DEE747 /* Transitions */,
 			);
@@ -102,6 +107,15 @@
 				72CAA33788ADBD22EDAE63F1 /* FoilStudy.swift */,
 			);
 			path = Materials;
+			sourceTree = "<group>";
+		};
+		A9D0C54A5FE7AE0910C4A96D /* Lenses */ = {
+			isa = PBXGroup;
+			children = (
+				278A7C9263765BC10293EE82 /* FlareStudy.swift */,
+				59190BDAD2C06D3DFD7DCF8A /* NightDrive.metal */,
+			);
+			path = Lenses;
 			sourceTree = "<group>";
 		};
 		C312EC697F936147FE61DF8A /* black-hole */ = {
@@ -209,11 +223,13 @@
 				6C237FAEB4739C8B07CB6EE3 /* ExplosionStudy.swift in Sources */,
 				25A7C3665FE6C9C30A45A6F8 /* FireStudy.swift in Sources */,
 				F90C8E2CC97B25C48225DD17 /* FireballStudy.swift in Sources */,
+				74287781863FAA287D724530 /* FlareStudy.swift in Sources */,
 				8717C90106F8F924E7AF4FDC /* FoilStudy.swift in Sources */,
 				4C85073D732FC7EDD62A7ACE /* FrozenSplashStudy.swift in Sources */,
 				72929EC76EB000954D22180D /* GalleryApp.swift in Sources */,
 				8A6A36E22183BEA28BCB0EEF /* IncenseStudy.swift in Sources */,
 				991C9D987F5171E9CA6D09BC /* IrisStudy.swift in Sources */,
+				ABFFA7F69765C04D69BF6013 /* NightDrive.metal in Sources */,
 				D5F5DC5D7A26269C33783E8D /* ShieldStudy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
