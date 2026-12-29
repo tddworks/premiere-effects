@@ -2,7 +2,7 @@
 
 <h1 align="center">Premiere Effects</h1>
 
-<p align="center">Interactive SwiftUI effects for iOS and macOS. Explore by interaction, material, or transition.</p>
+<p align="center">Fire, smoke, ice, glass and light you can touch.<br>Interactive SwiftUI and Metal effects for iOS and macOS.</p>
 
 <p align="center">
   <a href="https://github.com/tddworks/premiere-effects/actions/workflows/ci.yml"><img src="https://github.com/tddworks/premiere-effects/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
 </p>
 
-<p align="center"><img src="assets/gallery.gif" width="828" alt="From left to right, a shield ripples and fractures, rainbow foil moves across a pass, and an iris changes day into night."></p>
+<p align="center"><img src="assets/gallery.webp" width="828" alt="Effects in motion. Top: an explosion, boiling water freezing in the air, incense smoke in a breeze and a blue fireball. Bottom: a glass shield, a colorful flame, rainbow foil and incense smoke in still air."></p>
 
 ## Gallery
 
@@ -182,7 +182,7 @@ The smoke solver builds on published methods:
 - [An Unconditionally Stable MacCormack Method](https://doi.org/10.1007/s10915-007-9166-4), Selle and others, 2007: sharper smoke.
 - [Real-Time Simulation and Rendering of 3D Fluids](https://developer.nvidia.com/gpugems/gpugems3/part-v-physics-simulation/chapter-30-real-time-simulation-and-rendering-3d-fluids), GPU Gems 3: solving and drawing it on the GPU.
 
-The preview at the top shows the SwiftUI Gallery running on an iPhone 17 Pro simulator.
+The preview at the top was recorded from the Gallery app on an iPhone 17 Pro simulator.
 
 ## Create an effect with an agent
 
