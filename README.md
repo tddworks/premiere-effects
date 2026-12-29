@@ -20,6 +20,7 @@
 | [Elements](Sources/PremiereEffects/Elements) | [Fire](Sources/PremiereEffects/Elements/Fire) | Drag to blow a volumetric flame sideways, then let it spring back. [Demo](Examples/Gallery/Gallery/Elements/FireStudy.swift) · [Video](assets/recordings/fire.mp4) |
 | [Elements](Sources/PremiereEffects/Elements) | [Fireball](Sources/PremiereEffects/Elements/Fireball) | Swing a blue fireball through smoke simulated in 3D. [Demo](Examples/Gallery/Gallery/Elements/FireballStudy.swift) · [Video](assets/recordings/fireball.mp4) |
 | [Elements](Sources/PremiereEffects/Elements) | [Explosion](Sources/PremiereEffects/Elements/Explosion) | Tap for a blast, or swipe to throw its fire, fragments and embers. [Demo](Examples/Gallery/Gallery/Elements/ExplosionStudy.swift) · [Video](assets/recordings/explosion.mp4) |
+| [Elements](Sources/PremiereEffects/Elements) | [Incense](Sources/PremiereEffects/Elements/Incense) | Drag through a thin thread of smoke that folds and curls. [Demo](Examples/Gallery/Gallery/Elements/IncenseStudy.swift) · [Video](assets/recordings/incense.mp4) |
 | [Elements](Sources/PremiereEffects/Elements) | [Frozen Splash](Sources/PremiereEffects/Elements/FrozenSplash) | Throw boiling water into icy air and watch it turn into a cloud. [Demo](Examples/Gallery/Gallery/Elements/FrozenSplashStudy.swift) · [Video](assets/recordings/frozen-splash.mp4) |
 | [Materials](Sources/PremiereEffects/Materials) | [Foil](Sources/PremiereEffects/Materials/Foil) | Drag across a card to move its iridescent highlight. [Demo](Examples/Gallery/Gallery/Materials/FoilStudy.swift) |
 | [Transitions](Sources/PremiereEffects/Transitions) | [Iris](Sources/PremiereEffects/Transitions/Iris) | Tap the sky to reveal the night through an expanding circle. [Demo](Examples/Gallery/Gallery/Transitions/IrisStudy.swift) |
@@ -98,6 +99,16 @@ Explosion(floor: 0.8)
     .ignoresSafeArea()
 ```
 
+### Incense
+
+Set where the smoke rises from, its color, and a `breeze` from -1 to 1. The smoke adds light, so place it over something dark.
+
+```swift
+Incense(from: UnitPoint(x: 0.5, y: 0.8), tint: .purple, breeze: 0.5)
+    .background(.black)
+    .ignoresSafeArea()
+```
+
 ### Frozen Splash
 
 Tap to throw a cup overhead, or swipe to aim it. Vapor is white, so give it a darker sky. Set `floor` to where the ground begins, so that ice comes to rest on it.
@@ -150,12 +161,16 @@ var body: some View {
 
 These open photos and videos show the real thing, for comparison with the effects:
 
-| Effect | Reference | License |
-| --- | --- | --- |
-| Fire | [Colored smoke](https://commons.wikimedia.org/wiki/File:Smoke_Photography_5.jpg) | CC BY 2.0 |
-| Fireball | [Curling smoke](https://commons.wikimedia.org/wiki/File:Smoke_by_THOR.jpg) | CC BY 2.0 |
-| Explosion | [A fireball at a training range](https://commons.wikimedia.org/wiki/File:%27Breacher_you_have_control!%27_120110-M-WC184-004.jpg) | Public domain |
-| Frozen Splash | [Boiling water in cold air](https://commons.wikimedia.org/wiki/File:Boiling_water_in_freezing_cold_air.jpg) and [a video of a throw](https://commons.wikimedia.org/wiki/File:Boiling_water_thrown_into_cold_air.webm) | CC BY 4.0, CC0 |
+| Effect | Reference | Author | License |
+| --- | --- | --- | --- |
+| Fire | [Smoke Photography 5](https://commons.wikimedia.org/wiki/File:Smoke_Photography_5.jpg) | Benjamin Nelson | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Explosion | [A fireball at a training range](https://commons.wikimedia.org/wiki/File:%27Breacher_you_have_control!%27_120110-M-WC184-004.jpg) | Lance Cpl. Austin Long | Public domain |
+| Incense | [Smoke by THOR](https://commons.wikimedia.org/wiki/File:Smoke_by_THOR.jpg), in still air | THOR | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Incense | [Smoke](https://commons.wikimedia.org/wiki/File:Smoke_%2832985211%29.jpeg), in a draft | Mark Bucayan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Frozen Splash | [Boiling water in freezing cold air](https://commons.wikimedia.org/wiki/File:Boiling_water_in_freezing_cold_air.jpg) | Bylo4ka | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Frozen Splash | [Boiling water thrown into cold air](https://commons.wikimedia.org/wiki/File:Boiling_water_thrown_into_cold_air.webm), video | Sillerkiil | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+Cropped copies that we compare against are in [assets/references](assets/references), with their credits.
 
 The smoke solver builds on published methods:
 

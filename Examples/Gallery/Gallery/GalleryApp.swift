@@ -92,6 +92,14 @@ struct Gallery: View {
             } destination: {
                 ExplosionStudy()
             }
+            SampleLink("Incense", hint: "A thread of curling smoke") {
+                IncenseStick(tip: UnitPoint(x: 0.5, y: 0.85))
+                    .overlay { Incense(from: UnitPoint(x: 0.5, y: 0.85), isPaused: reduceMotion) }
+                    .background(.black)
+                    .clipShape(.rect(cornerRadius: 16))
+            } destination: {
+                IncenseStudy()
+            }
             Subheading("Ice")
             SampleLink("Frozen Splash", hint: "Boiling water in icy air") {
                 WinterEvening()

@@ -12,6 +12,8 @@ struct FluidView<Script: FluidScript>: PlatformViewRepresentable {
     let size: CGSize
     /// Where the ground begins, from 0 at the top to 1 at the bottom.
     var floor: Float?
+    /// The linear color of silky smoke.
+    var tint = SIMD3<Float>(1, 1, 1)
     /// Stays the same for the life of the view.
     var style = SmokeStyle.original
     let isPaused: Bool
@@ -20,7 +22,7 @@ struct FluidView<Script: FluidScript>: PlatformViewRepresentable {
     let update: (inout Script) -> Void
 
     func makeCoordinator() -> FluidRenderer<Script> {
-        FluidRenderer(script: script, pipelines: .shared(for: Script.look.isFrost ? .frost : style.variant))
+        FluidRenderer(script: script, pipelines: .shared(for: Script.look.medium.variant ?? style.variant))
     }
 
     private func makeView(_ renderer: FluidRenderer<Script>) -> MTKView {
@@ -43,8 +45,10 @@ struct FluidView<Script: FluidScript>: PlatformViewRepresentable {
         update(&renderer.script)
         renderer.resize(to: size)
         renderer.floor = floor
-        // Smoke is soft, so draw fewer pixels than the display has and let the layer enlarge them.
-        let pixels = CGSize(width: (size.width * 1.25).rounded(), height: (size.height * 1.25).rounded())
+        renderer.tint = tint
+        // Clouds are soft, so draw fewer pixels than the display has and let the layer enlarge them.
+        let scale = Script.look.medium == .silk ? 1.6 : 1.25
+        let pixels = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
         if pixels.width > 0, pixels.height > 0, view.drawableSize != pixels { view.drawableSize = pixels }
         view.isPaused = isPaused
     }
@@ -62,6 +66,7 @@ struct FluidView<Script: FluidScript>: PlatformViewRepresentable {
 final class FluidRenderer<Script: FluidScript>: NSObject, MTKViewDelegate {
     var script: Script
     var floor: Float?
+    var tint = SIMD3<Float>(1, 1, 1)
     var device: MTLDevice? { pipelines?.device }
 
     private let pipelines: FluidPipelines?
@@ -95,6 +100,7 @@ final class FluidRenderer<Script: FluidScript>: NSObject, MTKViewDelegate {
         let dt = Float(min(max(now - (lastFrame ?? 0), 1.0 / 240), 1.0 / 30))
         lastFrame = now
         simulation.floor = floor
+        simulation.tint = tint
         simulation.step(script.advance(dt: dt), dt: dt, in: buffer)
         simulation.draw(pass, in: buffer)
         buffer.present(drawable)
@@ -113,12 +119,14 @@ extension FluidPipelines {
         case .original: original
         case .smooth: smooth
         case .frost: frost
+        case .silk: silk
         }
     }
 
     @MainActor private static let original = compile(.original)
     @MainActor private static let smooth = compile(.smooth)
     @MainActor private static let frost = compile(.frost)
+    @MainActor private static let silk = compile(.silk)
 
     private static func compile(_ variant: Variant) -> FluidPipelines? {
         guard let device = MTLCreateSystemDefaultDevice(),

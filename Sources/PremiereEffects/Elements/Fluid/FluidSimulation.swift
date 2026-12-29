@@ -54,6 +54,8 @@ struct FluidSource {
     var pour: Pour?
     /// The wind that vapor drifts with, in short sides of the view per second.
     var breeze = SIMD2<Float>(0, 0)
+    /// Where a thread of smoke begins.
+    var thread: SIMD3<Float>?
 
     struct Pour {
         /// Counts the cups, so that no two splashes look alike.
@@ -70,13 +72,31 @@ struct FluidSource {
     }
 }
 
+/// What fills the air, which decides how it is drawn.
+enum Medium {
+    /// Burning gas and its smoke.
+    case fire
+    /// Water that freezes into vapor and ice.
+    case frost
+    /// Silky strands of smoke.
+    case silk
+
+    /// The shaders this medium needs, unless the effect offers a choice.
+    var variant: FluidPipelines.Variant? {
+        switch self {
+        case .fire: nil
+        case .frost: .frost
+        case .silk: .silk
+        }
+    }
+}
+
 /// How a fire colors its smoke and cools down.
 struct FluidLook {
     /// Blue fire cools at a steady share per second. Orange fire burns this much fuel per second.
     let cooling: Float
     let blaze, lift, clearing: Float
-    /// Whether water freezes in the air instead of gas burning.
-    var isFrost = false
+    var medium = Medium.fire
 
     /// Blue fire with dense grey smoke.
     static let azure = FluidLook(cooling: 0.62, blaze: 0, lift: 1, clearing: 0.13)
@@ -86,7 +106,9 @@ struct FluidLook {
 
 extension FluidLook {
     /// White vapor that hangs in cold air.
-    static let frost = FluidLook(cooling: 0.7, blaze: 0, lift: 0.9, clearing: 0.1, isFrost: true)
+    static let frost = FluidLook(cooling: 0.7, blaze: 0, lift: 0.9, clearing: 0.1, medium: .frost)
+    /// Warm air that carries a thread of smoke. The solver only moves the air.
+    static let silk = FluidLook(cooling: 1.5, blaze: 0, lift: 0.1, clearing: 0.9, medium: .silk)
 }
 
 /// Decides what burns as time passes.
@@ -108,6 +130,14 @@ private struct PourUniforms {
     var progress: SIMD4<Float> = .zero
 }
 
+/// The layout matches `Silk` in Fluid.metal.
+private struct SilkUniforms {
+    var tip: SIMD4<Float> = .zero
+    var tint: SIMD4<Float> = .zero
+    /// The newest row, rows, filaments, and whether the thread is burning.
+    var rows: SIMD4<UInt32> = .zero
+}
+
 /// Kernels read the front texture while they write the back one.
 private struct DoubleBuffer {
     var front, back: MTLTexture
@@ -122,6 +152,9 @@ private struct DoubleBuffer {
 final class FluidSimulation {
     private static let emberCount = 1600
     private static let fragmentLimit = 4
+    /// Filaments in the thread, and points along each. One row of points leaves the tip each step.
+    private static let silkFilaments = 320
+    private static let silkRows = 448
     private static let dropletCount = 3200
     /// The time until the last droplet of a cup has frozen and melted away.
     private static let dropletTime: Float = 7
@@ -139,6 +172,11 @@ final class FluidSimulation {
     /// Droplets, and the vapor they leave in each cell during a step. Only frost needs them.
     private let droplets, vapor: MTLBuffer?
     private var lastPour: Float?
+    /// The points along every filament of smoke. Only silk needs them.
+    private let silk: MTLBuffer?
+    private var silkUniforms = SilkUniforms()
+    /// The linear color of silky smoke.
+    var tint = SIMD3<Float>(1, 1, 1)
     /// Holds the smoke before its dither is blended away.
     private var canvas: MTLTexture?
 
@@ -167,7 +205,18 @@ final class FluidSimulation {
         else { return nil }
         self.grid = grid
         self.embers = embers
-        if look.isFrost {
+        if look.medium == .silk {
+            let count = Self.silkRows * Self.silkFilaments
+            guard
+                let silk = pipelines.device.makeBuffer(
+                    bytes: [SIMD4<Float>](repeating: .zero, count: count),
+                    length: count * MemoryLayout<SIMD4<Float>>.stride)
+            else { return nil }
+            self.silk = silk
+        } else {
+            silk = nil
+        }
+        if look.medium == .frost {
             let cells = 8 * grid.width * grid.height * grid.depth
             guard
                 let droplets = pipelines.device.makeBuffer(
@@ -234,7 +283,8 @@ final class FluidSimulation {
             pressure.swap()
         }
         run("fluidProject", [velocity.back, pressure.front, velocity.front], encoder)
-        if source.breeze != .zero {
+        // A thread is light enough to follow the breeze by itself.
+        if source.breeze != .zero && silk == nil {
             run("fluidBreeze", [velocity.front, smoke.front, velocity.back], encoder)
             velocity.swap()
         }
@@ -246,6 +296,11 @@ final class FluidSimulation {
         run("fluidSharpen", [smoke.front, velocity.front, moved, smoke.back], encoder)
         smoke.swap()
         freeze(source.pour, encoder)
+        if silk != nil {
+            spin(source.thread, encoder)
+            encoder.endEncoding()
+            return
+        }
         run("fluidLight", [smoke.front, light.front], encoder)
         for stride: Float in [7, 4.5, 3, 1.7] {
             var stride = stride
@@ -263,6 +318,35 @@ final class FluidSimulation {
                 threadsPerThreadgroup: MTLSize(width: 32, height: 1, depth: 1))
         }
         encoder.endEncoding()
+    }
+
+    /// Lets the filaments follow the air, and adds a new row of points at the tip.
+    private func spin(_ thread: SIMD3<Float>?, _ encoder: MTLComputeCommandEncoder) {
+        guard let silk, let pipeline = pipelines.kernels["fluidSilk"] else { return }
+        let next = (silkUniforms.rows.x + 1) % UInt32(Self.silkRows)
+        silkUniforms.rows = SIMD4(next, UInt32(Self.silkRows), UInt32(Self.silkFilaments), thread == nil ? 0 : 1)
+        if let thread {
+            silkUniforms.tip = SIMD4(grid.cell(at: thread), 0.006 * Float(min(grid.width, grid.height)))
+        }
+        encoder.setComputePipelineState(pipeline)
+        encoder.setTexture(velocity.front, index: 0)
+        encoder.setBytes(&uniforms, length: MemoryLayout<FluidUniforms>.stride, index: 0)
+        encoder.setBuffer(silk, offset: 0, index: 1)
+        encoder.setBytes(&silkUniforms, length: MemoryLayout<SilkUniforms>.stride, index: 4)
+        encoder.dispatchThreadgroups(
+            MTLSize(width: Self.silkRows * Self.silkFilaments / 64, height: 1, depth: 1),
+            threadsPerThreadgroup: MTLSize(width: 64, height: 1, depth: 1))
+    }
+
+    private func drawSilk(_ silk: MTLBuffer, _ encoder: MTLRenderCommandEncoder) {
+        silkUniforms.tint = SIMD4(tint, 0)
+        encoder.setRenderPipelineState(pipelines.render)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<FluidUniforms>.stride, index: 0)
+        encoder.setVertexBuffer(silk, offset: 0, index: 1)
+        encoder.setVertexBytes(&silkUniforms, length: MemoryLayout<SilkUniforms>.stride, index: 4)
+        encoder.drawPrimitives(
+            type: .triangleStrip, vertexStart: 0, vertexCount: 4,
+            instanceCount: (Self.silkRows - 2) * Self.silkFilaments)
     }
 
     /// Moves the droplets and adds the vapor they leave behind to the air.
@@ -298,7 +382,8 @@ final class FluidSimulation {
         }
         let offscreen = MTLRenderPassDescriptor()
         offscreen.colorAttachments[0].texture = canvas
-        offscreen.colorAttachments[0].loadAction = .dontCare
+        offscreen.colorAttachments[0].loadAction = silk == nil ? .dontCare : .clear
+        offscreen.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         offscreen.colorAttachments[0].storeAction = .store
         drawSmoke(offscreen, in: buffer, embers: false)
         guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
@@ -321,7 +406,9 @@ final class FluidSimulation {
 
     private func drawSmoke(_ pass: MTLRenderPassDescriptor, in buffer: MTLCommandBuffer, embers: Bool) {
         guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
-        if !isNew {
+        if let silk, !isNew {
+            drawSilk(silk, encoder)
+        } else if !isNew {
             encoder.setRenderPipelineState(pipelines.render)
             encoder.setFragmentTextures([smoke.front, light.front], range: 0..<2)
             encoder.setFragmentBytes(&uniforms, length: MemoryLayout<FluidUniforms>.stride, index: 0)
@@ -366,13 +453,14 @@ struct FluidPipelines {
     let device: MTLDevice
     /// The names that special versions of a function end with, in order of preference.
     enum Variant {
-        case original, smooth, frost
+        case original, smooth, frost, silk
 
         var suffixes: [String] {
             switch self {
             case .original: []
             case .smooth: ["Smooth"]
             case .frost: ["Frost", "Smooth"]
+            case .silk: ["Silk", "Smooth"]
             }
         }
     }
@@ -403,13 +491,20 @@ struct FluidPipelines {
         }
         self.kernels = kernels
         let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "fluidVertex")
-        descriptor.fragmentFunction = function("fluidFragment")
+        let isSilk = variant == .silk
+        descriptor.vertexFunction = library.makeFunction(name: isSilk ? "silkVertex" : "fluidVertex")
+        descriptor.fragmentFunction = isSilk ? library.makeFunction(name: "silkFragment") : function("fluidFragment")
         descriptor.colorAttachments[0].pixelFormat = isSmooth ? Self.canvasFormat : Self.pixelFormat
+        // Filaments add up, whatever their order.
+        descriptor.colorAttachments[0].isBlendingEnabled = isSilk
+        descriptor.colorAttachments[0].destinationRGBBlendFactor = isSilk ? .one : .zero
+        descriptor.colorAttachments[0].destinationAlphaBlendFactor = isSilk ? .one : .zero
         render = try device.makeRenderPipelineState(descriptor: descriptor)
+        descriptor.vertexFunction = library.makeFunction(name: "fluidVertex")
+        descriptor.colorAttachments[0].isBlendingEnabled = false
 
         descriptor.colorAttachments[0].pixelFormat = Self.pixelFormat
-        descriptor.fragmentFunction = library.makeFunction(name: "fluidResolve")
+        descriptor.fragmentFunction = library.makeFunction(name: isSilk ? "silkResolve" : "fluidResolve")
         resolve = isSmooth ? try device.makeRenderPipelineState(descriptor: descriptor) : nil
 
         // Embers add light on top of the smoke.

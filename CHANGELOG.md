@@ -8,6 +8,7 @@
 - **Elements** — A smooth style for Fireball and Explosion, with flowing smoke and no pixel pattern.
 - **Elements** — Frozen Splash, boiling water that turns into streaks of vapor, a drifting cloud and falling ice.
 - The Gallery app filters effects by group and offers styles inside each example.
+- **Elements** — Incense, silky strands of smoke that fold, curl and follow your finger.
 - **Elements** — Fire with a volumetric flame that bends as you drag, in spectrum and ember palettes.
 
 ## 0.1.0

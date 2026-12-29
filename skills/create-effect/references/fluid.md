@@ -19,7 +19,8 @@ Positions are unit coordinates of the view with y pointing down. Lengths are fra
 | Raggedness | `churn` |
 | Sparks | `embers`, the chance that each idle ember is thrown |
 | Burning pieces with trails | `fragments`, at most four |
-| Drops that leave vapor along their path | `pour`, with a look whose `isFrost` is true |
+| Drops that leave vapor along their path | `pour`, with a look whose `medium` is `.frost` |
+| Silky strands of smoke instead of a cloud | `thread`, with a look whose `medium` is `.silk` |
 | Light and landing on the ground | `floor` on `FluidView` |
 | How long orange fire burns | `FluidSource.fuel`; vary it during a burst so that one part outlasts the rest |
 | How fast fire cools or uses fuel | `FluidLook.cooling`; lower burns longer |
@@ -40,6 +41,8 @@ Change one or two values per render. Raising several at once makes it hard to te
 | Fire that looks like clay | Too much shading on hot gas, or soot that absorbs too much |
 | Pale pink fire | Too much green and blue in the flame color, or too much brightness overall |
 | Straight streaks, blocks or fine hatching when enlarged | Traces of the grid; pass `style: .smooth` to `FluidView` |
+| Hard, dotted or jagged edges on thin smoke | It is drawn as a surface; draw a soft blot for each point, stretched toward its neighbors, and add them up |
+| Thin smoke that kinks instead of curling | Vortices that don't travel with the smoke; move them at the speed it rises |
 | A box or diamond around the glow | A blur with too few sample directions |
 | The whole screen fills | `expansion` or `radius` is too high |
 

@@ -31,7 +31,7 @@ If a post has several clips, ask which one matters or say which one you chose. W
 - **Small parts:** Sparks, fragments, trails and edges.
 - **Input:** What would a finger do here?
 
-Use a reference for its look, and write your own code. If its source is visible but has no license, don't copy it. In the README, list public references: papers for the methods you used, and openly licensed photos or videos of the real thing. Leave out social media posts.
+Use a reference for its look, and write your own code. If its source is visible but has no license, don't copy it. In the README, list public references: papers for the methods you used, and openly licensed photos or videos of the real thing, with their authors and licenses. Leave out social media posts.
 
 ## 2. Choose a technique
 
@@ -44,6 +44,7 @@ Pick the simplest one that can produce the motion.
 | Reveal or hide a view | `Shape` or modifier transition | `Transitions/Iris` |
 | Glow or flame that repeats and reacts a little | Ray-marched `colorEffect` | `Elements/Fire` |
 | Smoke, fire or gas that swirls and remembers touch | 3D simulation with a `FluidScript` | `Elements/Fireball`, `Elements/Explosion` |
+| Thin smoke, silk or ink with sharp folds | Hundreds of soft filaments that flow with the air and add up | `Elements/Incense` |
 | Drops or grains that each leave a trail in the air | The same simulation with droplets | `Elements/FrozenSplash` |
 
 For the last row, read [references/fluid.md](references/fluid.md) first.
@@ -68,7 +69,7 @@ Render your effect and view it next to the reference at the same moments and the
 skills/create-effect/scripts/preview-blast.sh out.png
 ```
 
-List the differences in order of how much they matter: silhouette and motion, then timing, brightness and contrast, color, and small detail. Fix the first few, render again, and repeat until what's left is taste. Look for repeated patterns, hard edges at the frame, banding, and color that has washed out to white.
+List the differences in order of how much they matter: silhouette and motion, then timing, brightness and contrast, color, and small detail. Fix the first few, render again, and repeat until what's left is taste. Zoom in on both, since jagged edges and flat fills hide at normal size. Look for repeated patterns, hard edges at the frame, banding, and color that has washed out to white.
 
 ## 6. Finish
 

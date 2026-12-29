@@ -759,3 +759,158 @@ vertex Spark dropletVertex(uint vertexID [[vertex_id]], uint id [[instance_id]],
     float3 color = mix(float3(0.5, 0.62, 0.8) * 0.22, glint * (0.06 + 1.15*flash), ice);
     return { float4(clip.x, -clip.y, 0, 1), corner, color * fade };
 }
+
+// MARK: Silk
+
+struct Silk {
+    float4 tip;   // cells, size of the ember
+    float4 tint;
+    uint4 rows;   // newest row, rows, filaments, whether the thread burns
+};
+
+// Smoke leaves the ember as a few overlapping ribbons, each woven from many filaments.
+constant uint ribbons = 8;
+constant float riseSpeed = 0.3;
+
+// Slow vortices in the plane of the view. They travel with the smoke, so they have time to wind it into spirals.
+// The flow is the curl of a sum of waves, which neither gathers nor thins the smoke.
+static float2 vortices(float2 p, float depth, float time) {
+    constexpr float3 waves[7] = {
+        float3(5.1, 3.7, 0.045), float3(-8.3, 6.9, 0.07), float3(10.9, 5.3, 0.075), float3(2.9, -13.1, 0.075),
+        float3(-15.7, 9.1, 0.062), float3(19.3, 16.9, 0.05), float3(-12.7, -31.3, 0.034)
+    };
+    float2 v = float2(0);
+    for (int i = 0; i < 7; i++) {
+        float2 k = waves[i].xy;
+        float phase = dot(k, p) + depth * (5 + 2.3*i) + 1.9*i + 0.16*time*(i % 2 ? 1 : -1);
+        v += waves[i].z * cos(phase) * float2(k.y, -k.x) / length(k);
+    }
+    return v;
+}
+
+// The direction a ribbon spreads in. It turns slowly, so the ribbons cross and part.
+static float3 spread(uint ribbon, float born) {
+    float turn = 1.3*ribbon + 0.37*born + 0.6*sin(0.8*born + 2.1*ribbon);
+    return float3(cos(turn), 0, 0.8*sin(turn));
+}
+
+// Each row of points left the ember in one step. A point holds its position in cells and its age in seconds.
+// An age of zero is unused, and a negative age has left the view.
+kernel void fluidSilk(Volume velocity [[texture(0)]], constant Fluid &f [[buffer(0)]],
+                      device float4 *points [[buffer(1)]], constant Silk &silk [[buffer(4)]],
+                      uint id [[thread_position_in_grid]]) {
+    uint filaments = silk.rows.z, row = id / filaments, filament = id % filaments;
+    uint each = filaments / ribbons, ribbon = filament / each;
+    float across = (float(filament % each) + 0.5) / float(each) * 2 - 1;
+    float dt = f.grid.w, unit = f.burst.z, time = f.motion.w;
+    if (row == silk.rows.x) {
+        float3 root = silk.tip.xyz + across * silk.tip.w * spread(ribbon, time);
+        root.z += (float(ribbon) - 3.5) * 0.015 * unit;
+        points[id] = float4(root, silk.rows.w ? 0.0001 : 0);
+        return;
+    }
+    float4 p = points[id];
+    if (p.w <= 0) return;
+    float age = p.w, born = time - age;
+
+    // Hands and drafts come from the solver.
+    float3 c = 1 / f.grid.xyz;
+    float3 flow = averaged(velocity, p.xyz * c, c);
+    flow = averaged(velocity, (p.xyz + 0.5*dt*flow) * c, c);
+    flow.y -= unit * riseSpeed;
+    float2 breeze = f.fire.yz;
+    flow.xy += breeze * smoothstep(0.0, 1.6, age);
+    // The ribbons open like a fan while the thread is still calm.
+    float fan = 0.05 * exp(-0.8*age) * smoothstep(0.0, 0.4, age);
+    flow += unit * fan * (across + 0.5*sin(1.7*ribbon + 0.5*born)) * spread(ribbon, born);
+    // Then the vortices take over.
+    float wild = 0.1*smoothstep(0.2, 1.4, age) + 0.9*smoothstep(1.0, 3.6, age);
+    float2 q = p.xy / unit + float2(0, riseSpeed * time) - breeze / unit * time;
+    float depth = (p.z - 0.5*f.grid.z) / unit * 4;
+    flow.xy += unit * wild * vortices(q, depth, time);
+    flow.z += unit * wild * 0.03 * sin(6*q.x - 4.3*q.y + 9*depth);
+    p.xyz += dt * flow;
+    p.w += dt;
+    if (any(p.xyz < -6) || any(p.xyz > f.grid.xyz + 6)) p.w = -p.w;
+    points[id] = p;
+}
+
+struct Blot {
+    float4 position [[position]];
+    float3 color [[flat]];
+    float2 at;        // distance from the middle, in standard deviations
+};
+
+// Draws each point as a soft blot, stretched to reach its neighbors along and across the ribbon. Blots blend without
+// joints. Spread smoke becomes a veil, and where the ribbon folds the blots gather into a bright line.
+vertex Blot silkVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]], constant Fluid &f [[buffer(0)]],
+                       const device float4 *points [[buffer(1)]], constant Silk &silk [[buffer(4)]]) {
+    uint rows = silk.rows.y, filaments = silk.rows.z, each = filaments / ribbons;
+    uint filament = instance % filaments, back = instance / filaments + 1;
+    uint edge = filament % each;
+    #define POINT(b, i) points[((silk.rows.x + rows - (b)) % rows) * filaments + (i)]
+    float4 p = POINT(back, filament), newer = POINT(back - 1, filament), older = POINT(back + 1, filament);
+    float4 left = POINT(back, edge == 0 ? filament : filament - 1);
+    float4 right = POINT(back, edge == each - 1 ? filament : filament + 1);
+    if (p.w <= 0 || newer.w <= 0 || older.w <= 0 || left.w <= 0 || right.w <= 0) {
+        return { float4(2, 2, 0, 1), float3(0), float2(0) };
+    }
+
+    float unit = f.burst.z, age = p.w;
+    float3 middle = 0.5 * f.grid.xyz;
+    float eye = 1.5 * max(f.view.x, f.view.y);
+    #define SEEN(a) (((a).xy - middle.xy) * (eye + middle.z) / (eye + (a).z) / unit)
+    float2 seen = SEEN(p), next = SEEN(older), last = SEEN(newer);
+    float2 along = (next - last) / 2, turn = (next + last) / 2 - seen;
+    float2 across = (SEEN(right) - SEEN(left)) / (edge == 0 || edge == each - 1 ? 1 : 2);
+
+    // The spread of the blot as a covariance: along the filament, across the ribbon, and around a bend.
+    float soft = 0.0013 + 0.00022*age;
+    float xx = 0.5*(along.x*along.x + across.x*across.x) + turn.x*turn.x + soft*soft;
+    float yy = 0.5*(along.y*along.y + across.y*across.y) + turn.y*turn.y + soft*soft;
+    float xy = 0.5*(along.x*along.y + across.x*across.y) + turn.x*turn.y;
+    float mean = (xx + yy) / 2, bias = sqrt(max((xx - yy)*(xx - yy)/4 + xy*xy, 0.0));
+    float wide = sqrt(mean + bias), slim = sqrt(max(mean - bias, soft*soft));
+    float2 axis = abs(xy) > 1e-9 ? normalize(float2(mean + bias - yy, xy)) : (xx >= yy ? float2(1, 0) : float2(0, 1));
+
+    float2 corner = (float2(vertexID & 1, vertexID >> 1) * 2 - 1) * 2.7;
+    float2 at = seen + axis*corner.x*wide + float2(-axis.y, axis.x)*corner.y*slim;
+    float2 clip = at * unit / f.view.xy * 2;
+
+    // The ember burns unevenly, which leaves fine stripes along the thread and fainter stretches in it.
+    uint ribbon = filament / each;
+    float place = (float(edge) + 0.5) / float(each) * 2 - 1, born = f.motion.w - age;
+    float bell = pow(1 - place*place, 1.5);
+    float stripes = 0.15 + 3.4*turnedNoise(float3(place*7 + 13*ribbon, 0.5*born, 3))
+                              *turnedNoise(float3(place*19, 0.3*born, 9.0 + ribbon));
+    float puffs = 0.55 + 0.9*turnedNoise(float3(born*0.9, 4.7*ribbon, 1.5));
+    float life = float(rows) / 60;
+    float fade = smoothstep(0.0, 0.25, age) * (1 - smoothstep(0.55*life, 0.97*life, age));
+    // Smoke that has stretched too far has mixed with the air.
+    fade *= 1 - smoothstep(0.02, 0.06, wide);
+    // The same smoke covers a larger blot more thinly.
+    float light = 5.2e-7 / (wide * slim) * mix(0.3, 1.0, smoothstep(0.1, 2.2, age)) * bell * stripes * puffs * fade;
+
+    // Some ribbons scatter more blue, others more red.
+    float hue = sin(2.4*ribbon + 0.25*born);
+    float3 shade = silk.tint.rgb * (float3(1.0, 0.86, 1.08) + hue * float3(-0.36, 0.02, 0.14));
+    return { float4(clip.x, -clip.y, 0, 1), shade * light, corner };
+}
+
+fragment float4 silkFragment(Blot in [[stage_in]]) {
+    float amount = exp(-0.5 * dot(in.at, in.at)) - 0.026;
+    return float4(in.color * max(amount, 0.0), 0);
+}
+
+fragment float4 silkResolve(Screen in [[stage_in]], texture2d<float> image [[texture(0)]]) {
+    float3 sum = image.read(uint2(in.position.xy)).rgb;
+    // Dense smoke turns white.
+    float whole = dot(sum, float3(0.3, 0.4, 0.3));
+    // Faint haze sinks into the dark, which sets off the folds.
+    sum *= whole / (whole + 0.055);
+    float3 color = 1 - exp(-1.15*(sum + 0.12*whole*whole));
+    color = pow(color, float3(1/2.2));
+    float grain = fract(52.9829189 * fract(dot(in.position.xy, float2(0.06711056, 0.00583715))));
+    color = max(color + (grain - 0.5)/255 * step(0.002, whole), 0.0);
+    return float4(color, max3(color.r, color.g, color.b));
+}

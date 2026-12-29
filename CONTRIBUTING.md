@@ -9,7 +9,7 @@ Group effects by what the person using the app sees or does. The implementation 
 | Group | Belongs here | Example |
 | --- | --- | --- |
 | Interactions | Responses to taps, gestures or input | Shield |
-| Elements | Fire, smoke and other natural forces | Fire, Fireball, Explosion, Frozen Splash |
+| Elements | Fire, smoke and other natural forces | Fire, Fireball, Explosion, Incense, Frozen Splash |
 | Materials | Surface finishes and lighting | Foil |
 | Transitions | How views appear, disappear or change | Iris |
 
