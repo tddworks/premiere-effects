@@ -9,16 +9,18 @@ Group effects by what the person using the app sees or does. The implementation 
 | Group | Belongs here | Example |
 | --- | --- | --- |
 | Interactions | Responses to taps, gestures or input | Shield |
+| Elements | Fire, smoke and other natural forces | Fire, Fireball, Explosion, Incense, Frozen Splash |
 | Materials | Surface finishes and lighting | Foil |
 | Transitions | How views appear, disappear or change | Iris |
 
 Add a group when the first example for it is ready. Keep variants of one effect together, as Shield does with liquid and glass.
 
 1. Add a folder under `Sources/PremiereEffects/<Group>/<Effect>`. Document the public API. Put Metal files next to the Swift code, list them in `Package.swift`, and load them with `ShaderLibrary.bundle(.module)`.
-2. Cover the effect’s behavior in `Tests/PremiereEffectsTests/<Group>`. Prefer deterministic geometry and timing checks for animations.
-3. Put the interactive example in `Examples/Gallery/Gallery/<Group>`. Add a link to its section in `GalleryApp.swift`. Include a clear gesture hint and respect Reduce Motion.
+2. Cover the effect’s behavior in `Tests/PremiereEffectsTests/<Group>`. Write the test first, as described in [test-driven development](docs/TDD.md).
+   Effects made of fire, smoke or gas can share the solver in `Elements/Fluid`. Describe what burns with a `FluidScript`.
+3. Put the interactive example in `Examples/Gallery/Gallery/<Group>`. Add a link to its group in `GalleryApp.swift`. Offer variants as a picker in the example rather than as separate links. Include a clear gesture hint and respect Reduce Motion.
 4. Regenerate the checked-in Xcode project with `cd Examples/Gallery && xcodegen generate` after adding or removing demo files. Commit the project changes.
-5. Update the gallery table in the README. Credit visual references and use code and media you have permission to share.
+5. Save a short recording as `assets/recordings/<effect>.mp4` and link it from the gallery table in the README. List public references, such as papers and openly licensed photos, in the README rather than social media posts. Use only code and media you have permission to share.
 
 ## Check your changes
 

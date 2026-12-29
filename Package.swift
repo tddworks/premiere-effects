@@ -11,6 +11,8 @@ let package = Package(
         .target(
             name: "PremiereEffects",
             resources: [
+                .process("Elements/Fire/Fire.metal"),
+                .process("Elements/Fluid/Fluid.metal"),
                 .process("Interactions/Shield/Shield.metal"),
                 .process("Materials/Foil/Foil.metal")
             ]
