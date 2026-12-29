@@ -16,11 +16,13 @@
 		8A6A36E22183BEA28BCB0EEF /* IncenseStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D69602D9A84C0DD2D580BE7 /* IncenseStudy.swift */; };
 		991C9D987F5171E9CA6D09BC /* IrisStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E4DA38BE77BC0171B3BE395 /* IrisStudy.swift */; };
 		9CD03C9A74AB9D2D9C0932D2 /* PremiereEffects in Frameworks */ = {isa = PBXBuildFile; productRef = C31B340B5724B1BFE0E695C6 /* PremiereEffects */; };
+		D3D4E1FE050A9F7D062F5EA5 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 09B9B64FD535B4DD58E37F4C /* AppIcon.icon */; };
 		D5F5DC5D7A26269C33783E8D /* ShieldStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7CB64585B9781D851260438 /* ShieldStudy.swift */; };
 		F90C8E2CC97B25C48225DD17 /* FireballStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7867846E58E426CC6272506 /* FireballStudy.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		09B9B64FD535B4DD58E37F4C /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		310641A13FE9FB66583E0A0B /* FrozenSplashStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrozenSplashStudy.swift; sourceTree = "<group>"; };
 		4780A89935593B6A017A4DA6 /* GalleryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryApp.swift; sourceTree = "<group>"; };
 		635472E17DE828E26F40F2F2 /* ExplosionStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplosionStudy.swift; sourceTree = "<group>"; };
@@ -75,6 +77,7 @@
 		5EB9C5A3515DC081DB5D03FB = {
 			isa = PBXGroup;
 			children = (
+				C312EC697F936147FE61DF8A /* black-hole */,
 				733A601112EAA994CBC8420A /* Gallery */,
 				5D2CBE4E582919774FC56233 /* Packages */,
 				22914B0D254D2FE6163E6A5F /* Products */,
@@ -99,6 +102,15 @@
 				72CAA33788ADBD22EDAE63F1 /* FoilStudy.swift */,
 			);
 			path = Materials;
+			sourceTree = "<group>";
+		};
+		C312EC697F936147FE61DF8A /* black-hole */ = {
+			isa = PBXGroup;
+			children = (
+				09B9B64FD535B4DD58E37F4C /* AppIcon.icon */,
+			);
+			name = "black-hole";
+			path = "../../assets/logo/black-hole";
 			sourceTree = "<group>";
 		};
 		D7179CC8D4C31035E8DEE747 /* Transitions */ = {
@@ -129,6 +141,7 @@
 			buildConfigurationList = 83A70F4392D344126EDD8375 /* Build configuration list for PBXNativeTarget "Gallery" */;
 			buildPhases = (
 				9F1CD1116CFC82C5BE8CCEA9 /* Sources */,
+				9872966D66619AC44ED8858E /* Resources */,
 				440D5B30A969E5C2C48F0936 /* Frameworks */,
 			);
 			buildRules = (
@@ -175,6 +188,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9872966D66619AC44ED8858E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D3D4E1FE050A9F7D062F5EA5 /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9F1CD1116CFC82C5BE8CCEA9 /* Sources */ = {

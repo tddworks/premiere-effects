@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/black-hole/icon.png" width="128" alt="A glass letter P. Smoke rises from an ember into a black hole."></p>
+
 <h1 align="center">Premiere Effects</h1>
 
 <p align="center">Interactive SwiftUI effects for iOS and macOS. Explore by interaction, material, or transition.</p>

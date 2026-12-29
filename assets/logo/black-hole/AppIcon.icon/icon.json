@@ -1,0 +1,168 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.15500,0.11000,0.29000,1.00000",
+          "extended-srgb:0.02500,0.02000,0.06500,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.06000,0.04500,0.11500,1.00000",
+          "extended-srgb:0.00800,0.00700,0.02000,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Event horizon",
+      "layers": [
+        {
+          "name": "Horizon",
+          "image-name": "Horizon.svg",
+          "position": {
+            "scale": 0.92,
+            "translation-in-points": [
+              6,
+              8
+            ]
+          },
+          "glass": true,
+          "fill": {
+            "linear-gradient": [
+              "extended-srgb:0.17000,0.14000,0.27000,1.00000",
+              "extended-srgb:0.00000,0.00000,0.01000,1.00000"
+            ],
+            "orientation": {
+              "start": {
+                "x": 0.3,
+                "y": 0.0
+              },
+              "stop": {
+                "x": 0.7,
+                "y": 1.0
+              }
+            }
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Ember",
+      "layers": [
+        {
+          "name": "Ember",
+          "image-name": "Ember.svg",
+          "position": {
+            "scale": 0.92,
+            "translation-in-points": [
+              6,
+              8
+            ]
+          },
+          "glass": true,
+          "fill": {
+            "linear-gradient": [
+              "extended-srgb:1.00000,0.97000,0.84000,1.00000",
+              "extended-srgb:1.00000,0.56000,0.16000,1.00000"
+            ],
+            "orientation": {
+              "start": {
+                "x": 0.3,
+                "y": 0.0
+              },
+              "stop": {
+                "x": 0.7,
+                "y": 1.0
+              }
+            }
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.0
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Glass P",
+      "layers": [
+        {
+          "name": "Glass",
+          "image-name": "Glass.svg",
+          "position": {
+            "scale": 0.92,
+            "translation-in-points": [
+              6,
+              8
+            ]
+          },
+          "glass": true,
+          "opacity": 0.09
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.6
+      },
+      "lighting": "individual",
+      "blur-material": 0.0
+    },
+    {
+      "name": "Smoke",
+      "layers": [
+        {
+          "name": "Smoke",
+          "image-name": "Smoke.png",
+          "position": {
+            "scale": 0.92,
+            "translation-in-points": [
+              6,
+              8
+            ]
+          },
+          "glass": false
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.0
+      },
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}
