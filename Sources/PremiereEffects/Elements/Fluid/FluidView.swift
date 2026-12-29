@@ -129,9 +129,16 @@ extension FluidPipelines {
     @MainActor private static let silk = compile(.silk)
 
     private static func compile(_ variant: Variant) -> FluidPipelines? {
-        guard let device = MTLCreateSystemDefaultDevice(),
-            let library = try? device.makeDefaultLibrary(bundle: .module)
-        else { return nil }
+        guard let device = MTLCreateSystemDefaultDevice(), let library = library(for: device) else { return nil }
         return try? FluidPipelines(device: device, library: library, variant: variant)
+    }
+
+    private static func library(for device: MTLDevice) -> MTLLibrary? {
+        if let library = try? device.makeDefaultLibrary(bundle: .module) { return library }
+        // `swift build` before Swift 6.4 copies the shaders without compiling them.
+        guard let url = Bundle.module.url(forResource: "Fluid", withExtension: "metal"),
+            let source = try? String(contentsOf: url, encoding: .utf8)
+        else { return nil }
+        return try? device.makeLibrary(source: source, options: nil)
     }
 }
