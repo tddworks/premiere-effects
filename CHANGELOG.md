@@ -8,6 +8,7 @@
 - **Elements** — A smooth style for Fireball and Explosion, with flowing smoke and no pixel pattern.
 - **Elements** — Frozen Splash, boiling water that turns into streaks of vapor, a drifting cloud and falling ice.
 - **Lenses** — A new group with Anamorphic Flare and Streak Flare, which turn the lights in any view into movie flares.
+- Smoke now stays when a view changes size, a new paused Incense shows smoke, and an untouched Fireball leaves the GPU alone.
 - A Liquid Glass icon for the Gallery app, drawn with Metal and Icon Composer.
 - The Gallery app filters effects by group and offers styles inside each example.
 - **Elements** — Incense, silky strands of smoke that fold, curl and follow your finger.

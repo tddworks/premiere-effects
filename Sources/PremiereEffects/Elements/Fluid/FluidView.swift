@@ -17,6 +17,8 @@ struct FluidView<Script: FluidScript>: PlatformViewRepresentable {
     /// Stays the same for the life of the view.
     var style = SmokeStyle.original
     let isPaused: Bool
+    /// Whether a paused view shows a developed picture instead of an empty one.
+    var holdsStill = false
     let script: Script
     /// Passes the latest input to the running script.
     let update: (inout Script) -> Void
@@ -51,6 +53,7 @@ struct FluidView<Script: FluidScript>: PlatformViewRepresentable {
         let pixels = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
         if pixels.width > 0, pixels.height > 0, view.drawableSize != pixels { view.drawableSize = pixels }
         view.isPaused = isPaused
+        if isPaused && holdsStill { renderer.drawStill(in: view) }
     }
 
     #if os(macOS)
@@ -73,6 +76,8 @@ final class FluidRenderer<Script: FluidScript>: NSObject, MTKViewDelegate {
     private let queue: MTLCommandQueue?
     private var simulation: FluidSimulation?
     private var lastFrame: CFTimeInterval?
+    /// Whether there is something to see.
+    private var isDeveloped = false
 
     init(script: Script, pipelines: FluidPipelines?) {
         self.script = script
@@ -84,8 +89,29 @@ final class FluidRenderer<Script: FluidScript>: NSObject, MTKViewDelegate {
         guard size.width > 0, size.height > 0, let pipelines else { return }
         let grid = FluidGrid(size: size)
         if simulation?.grid != grid {
+            let old = simulation
             simulation = FluidSimulation(grid: grid, look: Script.look, pipelines: pipelines)
+            // Keep the smoke when the view changes size, for example as the phone turns.
+            if let old, let simulation, let buffer = queue?.makeCommandBuffer() {
+                simulation.inherit(from: old, in: buffer)
+                buffer.commit()
+            }
+            isDeveloped = old != nil && isDeveloped
         }
+    }
+
+    /// Draws a view that holds still. A new one skips ahead first, so that it doesn't stay empty.
+    func drawStill(in view: MTKView) {
+        guard !isDeveloped, let simulation, view.drawableSize.width > 0 else { return }
+        isDeveloped = true
+        simulation.tint = tint
+        simulation.floor = floor
+        for _ in 0..<12 {
+            guard let buffer = queue?.makeCommandBuffer() else { return }
+            for _ in 0..<15 { simulation.step(script.advance(dt: 1 / 30), dt: 1 / 30, in: buffer) }
+            buffer.commit()
+        }
+        view.draw()
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -99,6 +125,7 @@ final class FluidRenderer<Script: FluidScript>: NSObject, MTKViewDelegate {
         // Slow the smoke down rather than take unstable leaps after a pause or a dropped frame.
         let dt = Float(min(max(now - (lastFrame ?? 0), 1.0 / 240), 1.0 / 30))
         lastFrame = now
+        isDeveloped = true
         simulation.floor = floor
         simulation.tint = tint
         simulation.step(script.advance(dt: dt), dt: dt, in: buffer)

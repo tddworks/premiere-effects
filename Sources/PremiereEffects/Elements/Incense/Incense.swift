@@ -17,7 +17,7 @@ public struct Incense: View {
     ///   - tip: Where the smoke rises from.
     ///   - tint: The color of the smoke.
     ///   - breeze: The wind from -1, a steady draft to the left, to 1. Zero is still air.
-    ///   - isPaused: Whether the smoke holds still.
+    ///   - isPaused: Whether the smoke holds still. A new view shows smoke that has already risen.
     public init(
         from tip: UnitPoint = UnitPoint(x: 0.5, y: 0.86), tint: Color = Color(red: 0.72, green: 0.74, blue: 1),
         breeze: Double = 0, isPaused: Bool = false
@@ -38,7 +38,7 @@ public struct Incense: View {
             let color = tint.resolve(in: environment)
             FluidView(
                 size: size, tint: SIMD3(color.linearRed, color.linearGreen, color.linearBlue),
-                isPaused: isPaused || !isVisible, script: SmolderingStick()
+                isPaused: isPaused || !isVisible, holdsStill: isPaused && isVisible, script: SmolderingStick()
             ) { stick in
                 stick.tip = SIMD2(Float(tip.x), Float(tip.y))
                 stick.breeze = Float(breeze)

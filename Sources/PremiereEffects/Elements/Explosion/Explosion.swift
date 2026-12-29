@@ -31,7 +31,7 @@ public struct Explosion: View {
             let size = SIMD2(Float(max(1, geometry.size.width)), Float(max(1, geometry.size.height)))
             FluidView(
                 size: geometry.size, floor: floor.map { Float($0) }, style: style, isPaused: !isVisible,
-                script: TouchedBlast()
+                script: TouchedBlast(seen: touch)
             ) { script in
                 script.blast.autoplay = autoplay
                 script.blast.size = size
@@ -59,11 +59,17 @@ public struct Explosion: View {
     }
 }
 
-private struct TouchedBlast: FluidScript {
+/// Passes touches on, each one once.
+struct TouchedBlast: FluidScript {
     static let look = Blast.look
 
     var blast = Blast()
     private var last: Touch?
+
+    /// A script that starts over, for example in a new style, ignores the touch that came before it.
+    init(seen touch: Touch? = nil) {
+        last = touch
+    }
 
     var isResting: Bool { blast.isResting }
 

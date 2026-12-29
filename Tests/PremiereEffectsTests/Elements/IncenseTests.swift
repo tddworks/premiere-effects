@@ -57,4 +57,14 @@ struct IncenseTests {
         #expect(!stick.isResting)
         #expect(!stick.advance(dt: frame).fragments.isEmpty)
     }
+
+    @Test func `should not push the smoke when a new touch follows a pause`() {
+        var stick = SmolderingStick()
+        stick.finger = [0.2, 0.5]
+        _ = stick.advance(dt: frame)
+        // The finger lifts and lands elsewhere while the smoke holds still.
+        stick.finger = nil
+        stick.finger = [0.9, 0.3]
+        #expect(stick.advance(dt: frame).strength == 0)
+    }
 }

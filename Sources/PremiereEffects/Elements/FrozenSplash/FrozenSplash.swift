@@ -26,7 +26,8 @@ public struct FrozenSplash: View {
         GeometryReader { geometry in
             let size = SIMD2(Float(max(1, geometry.size.width)), Float(max(1, geometry.size.height)))
             FluidView(
-                size: geometry.size, floor: floor.map { Float($0) }, isPaused: !isVisible, script: TouchedThrow()
+                size: geometry.size, floor: floor.map { Float($0) }, isPaused: !isVisible,
+                script: TouchedThrow(seen: touch)
             ) { script in
                 script.throwing.autoplay = autoplay
                 script.throwing.size = size
@@ -53,11 +54,17 @@ public struct FrozenSplash: View {
     }
 }
 
-private struct TouchedThrow: FluidScript {
+/// Passes touches on, each one once.
+struct TouchedThrow: FluidScript {
     static let look = Throw.look
 
     var throwing = Throw()
     private var last: Touch?
+
+    /// A script that starts over, for example in a new style, ignores the touch that came before it.
+    init(seen touch: Touch? = nil) {
+        last = touch
+    }
 
     var isResting: Bool { throwing.isResting }
 
