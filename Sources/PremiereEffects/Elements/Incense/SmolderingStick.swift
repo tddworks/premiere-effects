@@ -8,7 +8,12 @@ struct SmolderingStick: FluidScript {
     var tip = SIMD2<Float>(0.5, 0.86)
     /// The wind from -1, a steady draft to the left, to 1.
     var breeze: Float = 0
-    var finger: SIMD2<Float>?
+    var finger: SIMD2<Float>? {
+        didSet {
+            // The next touch may land before the smoke moves again.
+            if finger == nil { lastFinger = nil }
+        }
+    }
     let isResting = false
     private var lastFinger: SIMD2<Float>?
 

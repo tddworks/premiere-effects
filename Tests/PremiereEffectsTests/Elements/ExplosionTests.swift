@@ -125,4 +125,14 @@ struct ExplosionTests {
         #expect(front.to.x > trail.to.x)
         #expect(front.fuel > 2 * trail.fuel)
     }
+
+    @Test func `should not set off an old touch again when the style changes`() {
+        let old = Touch(count: 1, point: [0.5, 0.5], direction: nil)
+        // Changing the style starts over with a new script.
+        var script = TouchedBlast(seen: old)
+        script.receive(old)
+        #expect(script.isResting)
+        script.receive(Touch(count: 2, point: [0.5, 0.5], direction: nil))
+        #expect(!script.isResting)
+    }
 }

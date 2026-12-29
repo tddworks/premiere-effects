@@ -51,4 +51,28 @@ struct FireballTests {
             #expect((0.1...0.9).contains(point.x) && (0.1...0.9).contains(point.y))
         }
     }
+
+    @Test func `should rest until it is touched`() {
+        var ball = SwingingBall()
+        #expect(ball.isResting)
+        ball.target = [0.5, 0.5]
+        #expect(!ball.isResting)
+    }
+
+    @Test func `should rest only when the last smoke has cleared`() {
+        var ball = SwingingBall()
+        ball.target = [0.5, 0.5]
+        _ = ball.advance(dt: 1 / 60)
+        ball.target = nil
+        for _ in 0..<300 { _ = ball.advance(dt: 1 / 60) }
+        #expect(!ball.isResting)
+        for _ in 0..<900 { _ = ball.advance(dt: 1 / 60) }
+        #expect(ball.isResting)
+    }
+
+    @Test func `should never rest while it swings by itself`() {
+        var ball = SwingingBall()
+        ball.autoplay = true
+        #expect(!ball.isResting)
+    }
 }

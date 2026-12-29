@@ -47,11 +47,8 @@ struct IncenseStudy: View {
             .padding(.bottom, 44)
         }
         .ignoresSafeArea()
-        .task {
-            // Let the smoke take shape before holding it still.
-            guard reduceMotion else { return }
-            try? await Task.sleep(for: .seconds(6))
-            if !Task.isCancelled { isPaused = true }
+        .onChange(of: reduceMotion, initial: true) { _, reduced in
+            if reduced { isPaused = true }
         }
     }
 

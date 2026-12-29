@@ -32,7 +32,11 @@ struct SwingingBall: FluidScript {
 
     var target: SIMD2<Float>?
     var autoplay = false
-    let isResting = false
+    /// Smoke has thinned out completely by this time after the fire goes out.
+    private static let clearTime: Float = 14
+    /// How long nothing has burned. A new ball has no smoke to wait for.
+    private var quiet = Self.clearTime
+    var isResting: Bool { target == nil && !autoplay && quiet >= Self.clearTime }
     private var emitter = Emitter()
     private var time: Float = 0
     private var demoTime: Float = 0
@@ -43,6 +47,7 @@ struct SwingingBall: FluidScript {
         time += dt
         if target == nil && autoplay { demoTime += dt }
         emitter.follow(target ?? (autoplay ? Emitter.swing(at: demoTime) : nil), dt: dt)
+        quiet = emitter.isBurning ? 0 : quiet + dt
         return FluidSource(
             from: SIMD3(emitter.previous, depth(time - dt)), to: SIMD3(emitter.position, depth(time)),
             strength: emitter.isBurning ? 1 : 0)

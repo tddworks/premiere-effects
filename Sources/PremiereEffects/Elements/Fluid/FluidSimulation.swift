@@ -130,6 +130,11 @@ private struct PourUniforms {
     var progress: SIMD4<Float> = .zero
 }
 
+/// The layout matches `Carry` in Fluid.metal.
+private struct CarryUniforms {
+    var from, to, scale: SIMD4<Float>
+}
+
 /// The layout matches `Silk` in Fluid.metal.
 private struct SilkUniforms {
     var tip: SIMD4<Float> = .zero
@@ -160,6 +165,7 @@ final class FluidSimulation {
     private static let dropletTime: Float = 7
 
     let grid: FluidGrid
+    var device: MTLDevice { pipelines.device }
     /// Where the ground begins, from 0 at the top to 1 at the bottom of the view.
     var floor: Float?
     private let embers: MTLBuffer
@@ -240,6 +246,40 @@ final class FluidSimulation {
             grid: SIMD4(grid.cells, 0), from: .zero, to: .zero, motion: .zero,
             view: SIMD4(visible.x, visible.y, 2, 0), burst: .zero,
             look: SIMD4(look.blaze, look.cooling, look.lift, look.clearing), fire: .zero)
+    }
+
+    /// Continues where another simulation of the same look stopped, around the middle of the view.
+    func inherit(from old: FluidSimulation, in buffer: MTLCommandBuffer) {
+        guard !old.isNew, let encoder = buffer.makeComputeCommandEncoder() else { return }
+        let ratio = Float(min(grid.width, grid.height)) / Float(min(old.grid.width, old.grid.height))
+        var carry = CarryUniforms(
+            from: SIMD4(old.grid.cells, 0), to: SIMD4(grid.cells, 0), scale: SIMD4(ratio, ratio, 1, 0))
+        encoder.setBytes(&carry, length: MemoryLayout<CarryUniforms>.stride, index: 5)
+        run("fluidClear", [pressure.front], encoder)
+        if let vapor {
+            encoder.setBuffer(vapor, offset: 0, index: 3)
+            run("fluidDry", [smoke.front], encoder)
+        }
+        run("fluidCarry", [old.smoke.front, smoke.front], encoder)
+        // Velocity counts in cells, so it scales with them.
+        carry.scale.z = ratio
+        encoder.setBytes(&carry, length: MemoryLayout<CarryUniforms>.stride, index: 5)
+        run("fluidCarry", [old.velocity.front, velocity.front], encoder)
+
+        // Embers and droplets hold a position and a velocity. Points on a thread hold only a position.
+        for (source, target, stride) in [(old.embers, embers, 2), (old.droplets, droplets, 2), (old.silk, silk, 1)] {
+            guard let source, let target, let pipeline = pipelines.kernels["fluidCarryPoints"] else { continue }
+            var stride = UInt32(stride)
+            encoder.setComputePipelineState(pipeline)
+            encoder.setBuffer(source, offset: 0, index: 0)
+            encoder.setBuffer(target, offset: 0, index: 1)
+            encoder.setBytes(&stride, length: MemoryLayout<UInt32>.stride, index: 2)
+            encoder.dispatchThreadgroups(
+                MTLSize(width: target.length / MemoryLayout<SIMD4<Float>>.stride / 32, height: 1, depth: 1),
+                threadsPerThreadgroup: MTLSize(width: 32, height: 1, depth: 1))
+        }
+        encoder.endEncoding()
+        (time, lastPour, silkUniforms, isNew) = (old.time, old.lastPour, old.silkUniforms, false)
     }
 
     /// Advances the air and smoke by a time step.

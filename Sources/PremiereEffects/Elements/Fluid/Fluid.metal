@@ -916,3 +916,32 @@ fragment float4 silkResolve(Screen in [[stage_in]], texture2d<float> image [[tex
     color = max(color + (grain - 0.5)/255 * step(0.002, whole), 0.0);
     return float4(color, max3(color.r, color.g, color.b));
 }
+
+// MARK: Resizing
+
+struct Carry {
+    float4 from;   // cells of the old volume
+    float4 to;     // cells of the new volume
+    float4 scale;  // new cells for each old cell across and down, factor for values
+};
+
+// Copies a volume into one of another size, around the middle.
+kernel void fluidCarry(Volume old [[texture(0)]], Target out [[texture(1)]], constant Carry &carry [[buffer(5)]],
+                       uint3 id [[thread_position_in_grid]]) {
+    float3 u = (float3(id) + 0.5) / float3(out.get_width(), out.get_height(), out.get_depth()) - 0.5;
+    float2 at = u.xy * carry.to.xy / carry.scale.xy / carry.from.xy + 0.5;
+    out.write(old.sample(open, float3(at, u.z + 0.5)) * float4(float3(carry.scale.z), 1), id);
+}
+
+// Moves points along with their volume. The last component of each is an age, a size or a brightness.
+kernel void fluidCarryPoints(const device float4 *old [[buffer(0)]], device float4 *points [[buffer(1)]],
+                             constant uint &stride [[buffer(2)]], constant Carry &carry [[buffer(5)]],
+                             uint id [[thread_position_in_grid]]) {
+    float4 p = old[id];
+    float3 scale = float3(carry.scale.xy, carry.to.z / carry.from.z);
+    bool isPosition = id % stride == 0;
+    if (isPosition) p.xyz -= carry.from.xyz / 2;
+    p.xyz *= scale;
+    if (isPosition) p.xyz += carry.to.xyz / 2;
+    points[id] = p;
+}
