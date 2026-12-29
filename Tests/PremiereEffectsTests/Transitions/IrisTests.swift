@@ -3,16 +3,15 @@ import Testing
 
 @testable import PremiereEffects
 
+@Suite("Iris")
 struct IrisTests {
     private let rect = CGRect(x: 11, y: 37, width: 320, height: 180)
 
-    @Test("A closed iris is empty")
-    func closed() {
+    @Test func `should hide everything when the iris is closed`() {
         #expect(IrisMask(origin: .center, progress: 0).path(in: rect).isEmpty)
     }
 
-    @Test("The iris starts at the given point and reaches every corner")
-    func coverage() {
+    @Test func `should open from the chosen point until every corner is visible`() {
         for origin in [UnitPoint.center, .topLeading, .bottomTrailing, UnitPoint(x: 0.8, y: 0.1)] {
             let path = IrisMask(origin: origin, progress: 1).path(in: rect)
             #expect(abs(path.boundingRect.midX - (rect.minX + origin.x * rect.width)) < 0.001)
