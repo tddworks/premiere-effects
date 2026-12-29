@@ -889,7 +889,9 @@ vertex Blot silkVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]
     // Smoke that has stretched too far has mixed with the air.
     fade *= 1 - smoothstep(0.02, 0.06, wide);
     // The same smoke covers a larger blot more thinly.
-    float light = 5.2e-7 / (wide * slim) * mix(0.3, 1.0, smoothstep(0.1, 2.2, age)) * bell * stripes * puffs * fade;
+    // A point stands for all the smoke since the one before it, which is more after a slow frame.
+    float amount = (older.w - newer.w) * 30;
+    float light = 5.2e-7 * amount / (wide * slim) * mix(0.3, 1.0, smoothstep(0.1, 2.2, age)) * bell * stripes * puffs * fade;
 
     // Some ribbons scatter more blue, others more red.
     float hue = sin(2.4*ribbon + 0.25*born);

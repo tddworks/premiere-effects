@@ -39,8 +39,19 @@ struct SilkTests {
         #expect(below == 0)
     }
 
-    /// The brightness of each pixel, from 0 to 255.
-    private func render(seconds: Double) throws -> [Double] {
+    @Test func `should keep an even thread when a frame arrives late`() throws {
+        func stem(_ image: [Double]) -> [Double] {
+            // The calm part of the thread, just above the tip.
+            (Int(0.62 * Double(height))..<Int(0.8 * Double(height))).map { y in
+                image[(y * width)..<((y + 1) * width)].reduce(0, +)
+            }
+        }
+        let rows = try stem(render(seconds: 3, lateFrames: [150, 158, 166]))
+        for (above, below) in zip(rows, rows.dropFirst(4)) { #expect(abs(above - below) < 0.12 * max(above, below)) }
+    }
+
+    /// The brightness of each pixel, from 0 to 255. Late frames take twice as long as the others.
+    private func render(seconds: Double, lateFrames: Set<Int> = []) throws -> [Double] {
         let pipelines = try #require(FluidPipelines.shared(for: .silk))
         let size = CGSize(width: width / 2, height: height / 2)
         let simulation = try #require(
@@ -53,9 +64,10 @@ struct SilkTests {
         let texture = try #require(pipelines.device.makeTexture(descriptor: descriptor))
 
         var stick = SmolderingStick()
-        for _ in 0..<Int(seconds * 60) {
+        for frame in 0..<Int(seconds * 60) {
             let buffer = try #require(queue.makeCommandBuffer())
-            simulation.step(stick.advance(dt: 1 / 60), dt: 1 / 60, in: buffer)
+            let dt: Float = lateFrames.contains(frame) ? 1 / 30 : 1 / 60
+            simulation.step(stick.advance(dt: dt), dt: dt, in: buffer)
             buffer.commit()
         }
         let buffer = try #require(queue.makeCommandBuffer())
